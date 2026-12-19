@@ -56,6 +56,10 @@ def get_data(ticker, period):
 def clean_data(data):
     data = data.copy()
     if isinstance(data.columns, pd.MultiIndex): data.columns = data.columns.get_level_values(0)
+    data = data.sort_index()
+    data = data[~data.index.duplicated(keep='last')]
+    data = data.dropna(subset=['Open', 'High', 'Low', 'Close', 'Volume'])
+    data = data[(data['Open'] > 0) & (data['Close'] > 0) & (data['High'] > 0) & (data['Low'] > 0) & (data['Volume'] >= 0) & (data['High'] >= data['Low']) & (data['High'] >= data['Open']) & (data['High'] >= data['Close']) & (data['Low'] <= data['Open']) & (data['Low'] <= data['Close'])]
     return data
 
 
